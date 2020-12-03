@@ -1,0 +1,16 @@
+*.aux
+*.fdb_latexmk
+*.fls
+*.log
+*.out
+*.synctex.gz
+/estatuto.pdf
+
+# mwcls - https://www.ctan.org/pkg/mwcls
+/mwcls/
+/mwbk.cls
+/mwbk10.clo
+
+# br-lex - https://ctan.org/pkg/br-lex
+/br-lex/
+/br-lex.cls
