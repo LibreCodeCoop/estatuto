@@ -1,4 +1,4 @@
-Sugestão: Use a extenção LaTeX para o Codium
+Sugestão: Use a extensão LaTeX para o Codium
 
 Sugestão: Criar Makefile com 2 ações: make e clean
 
