@@ -1,3 +1,7 @@
+Sugestão: Use a extenção LaTeX para o Codium
+
+Sugestão: Criar Makefile com 2 ações: make e clean
+
 ```bash
 apt install texlive-fonts-extra
 
