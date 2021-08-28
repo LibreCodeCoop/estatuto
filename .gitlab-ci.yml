@@ -1,11 +1,16 @@
+image:
+  name: docker/compose:latest
+
+services:
+  - docker:dind
+
 stages:
   - build
 
 build:
   stage: build
   script:
-    - docker build . -t latex
-    - docker run -it --rm -v $PWD:/latex latex sh -c "make"
+    - docker-compose up
   artifacts:
     paths: 
       - estatuto.php
