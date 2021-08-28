@@ -1,0 +1,10 @@
+stages:
+  - build
+
+build:
+  stage: build
+  script:
+    - docker-compose up
+  artifacts:
+    paths: 
+      - estatuto.php
