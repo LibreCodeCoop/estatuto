@@ -6,3 +6,5 @@ RUN apt-get update && \
         texlive-fonts-extra \
         texlive-lang-portuguese \
         wget
+
+WORKDIR /latex

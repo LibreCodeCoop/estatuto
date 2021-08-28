@@ -2,7 +2,7 @@ version: "3.7"
 
 services:
   make:
-    build: .docker/build
+    build: .
     volumes:
       - ./:/make
     working_dir: /make

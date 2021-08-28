@@ -7,5 +7,12 @@ Instale as dependências que estão descritas no Makefile ou no Dockerfile e dep
 ## Gerar o PDF usando Docker
 
 ```
+docker build . -t latex
+docker run -it --rm -v $PWD:/latex latex sh -c "make"
+```
+
+## Gerar o PDF usando docker-compose
+
+```
 docker-compose up
 ```
