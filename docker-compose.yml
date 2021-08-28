@@ -1,0 +1,9 @@
+version: "3.7"
+
+services:
+  make:
+    build: .docker/build
+    volumes:
+      - ./:/make
+    working_dir: /make
+    command: bash -c "make"

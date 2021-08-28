@@ -3,6 +3,7 @@
 *.fls
 *.log
 *.out
+*.ins
 *.synctex.gz
 /estatuto.pdf
 
