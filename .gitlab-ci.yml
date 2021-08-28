@@ -4,7 +4,8 @@ stages:
 build:
   stage: build
   script:
-    - docker-compose up
+    - docker build . -t latex
+    - docker run -it --rm -v $PWD:/latex latex sh -c "make"
   artifacts:
     paths: 
       - estatuto.php
