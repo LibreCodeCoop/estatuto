@@ -13,4 +13,4 @@ build:
     - docker-compose up
   artifacts:
     paths: 
-      - estatuto.php
+      - estatuto.pdf
