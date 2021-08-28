@@ -1,0 +1,11 @@
+stages:
+  - build
+
+build:
+  stage: build
+  image: timnn/texlive  # use a Docker image for LaTeX from https://hub.docker.com/
+  script:
+    - make
+  artifacts:
+    paths: 
+      - estatuto.php
