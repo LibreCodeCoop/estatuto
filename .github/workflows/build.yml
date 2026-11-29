@@ -11,10 +11,18 @@ on:
 permissions:
   contents: read
 
+# Um novo commit invalida a compilação anterior do mesmo PR.
+# Compilações de tags e da master não são canceladas por outros eventos.
+concurrency:
+  group: ${{ github.event_name == 'pull_request' && format('estatuto-pr-{0}', github.event.pull_request.number) || format('estatuto-run-{0}', github.run_id) }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   build:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
+    outputs:
+      preview-url: ${{ steps.preview.outputs.artifact-url }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -22,11 +30,74 @@ jobs:
       - name: Compilar e verificar o PDF
         run: docker compose run --build --rm build
       - name: Disponibilizar o PDF
+        if: github.event_name != 'pull_request'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: estatuto
           path: estatuto.pdf
           if-no-files-found: error
+
+      - name: Disponibilizar a prévia do PDF
+        if: github.event_name == 'pull_request'
+        id: preview
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          path: estatuto.pdf
+          archive: false
+          overwrite: true
+          if-no-files-found: error
+      - name: Link da prévia na execução
+        if: github.event_name == 'pull_request'
+        env:
+          PREVIEW_URL: ${{ steps.preview.outputs.artifact-url }}
+        run: |
+          test -n "$PREVIEW_URL"
+          printf '## Prévia do Estatuto Social\n\n[Baixar estatuto.pdf](%s)\n' "$PREVIEW_URL" >> "$GITHUB_STEP_SUMMARY"
+
+  preview-comment:
+    # Tokens de PRs vindos de forks ou do Dependabot são somente leitura.
+    # A prévia permanece disponível no resumo da execução nesses casos.
+    if: ${{ always() && !cancelled() && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.actor != 'dependabot[bot]' }}
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      pull-requests: write
+    steps:
+      - name: Atualizar comentário da prévia
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          PR_SHA: ${{ github.event.pull_request.head.sha }}
+          PREVIEW_URL: ${{ needs.build.outputs.preview-url }}
+          BUILD_RESULT: ${{ needs.build.result }}
+          RUN_URL: ${{ format('{0}/{1}/actions/runs/{2}', github.server_url, github.repository, github.run_id) }}
+        run: |
+          set -euo pipefail
+          # Não publicar um resultado de um commit que já foi substituído.
+          current=$(gh api "repos/$GH_REPO/pulls/$PR_NUMBER" --jq '[.state, .head.sha] | @tsv')
+          if [[ "$current" != "$(printf 'open\t%s' "$PR_SHA")" ]]; then
+            echo "PR fechado ou commit substituído; não atualizar comentário."
+            exit 0
+          fi
+
+          marker='<!-- estatuto-pdf-preview -->'
+          if [[ "$BUILD_RESULT" == success ]]; then
+            test -n "$PREVIEW_URL"
+            message=$(printf '**[Baixar a prévia do Estatuto em PDF](%s)**\n\nCompilação concluída com sucesso. Esta prévia não é uma versão oficial publicada.\n\nO download exige login no GitHub e fica disponível durante a retenção do artefato.' "$PREVIEW_URL")
+          else
+            message='A compilação não foi concluída com sucesso. Não há uma prévia válida para este commit.'
+          fi
+          body=$(printf '%s\n## Prévia do Estatuto Social\n\n%s\n\nCommit: %s · [Ver compilação](%s)' "$marker" "$message" "$PR_SHA" "$RUN_URL")
+
+          comments=$(gh api --paginate "repos/$GH_REPO/issues/$PR_NUMBER/comments?per_page=100" --jq '.[] | select(.user.login == "github-actions[bot]" and (.body | startswith("<!-- estatuto-pdf-preview -->"))) | .id')
+          comment_id=$(printf '%s\n' "$comments" | sed -n '1p')
+          if [[ -n "$comment_id" ]]; then
+            gh api --method PATCH "repos/$GH_REPO/issues/comments/$comment_id" -f body="$body" --silent
+          else
+            gh api --method POST "repos/$GH_REPO/issues/$PR_NUMBER/comments" -f body="$body" --silent
+          fi
 
   release:
     if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
