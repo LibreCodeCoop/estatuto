@@ -8,6 +8,7 @@ Este é o repositório público do Estatuto Social da LibreCode. O arquivo estat
 
 - Altere o texto estatutário somente com respaldo na documentação aprovada pela cooperativa. Em caso de divergência ou dúvida, solicite revisão humana.
 - Preserve a redação, a numeração dos dispositivos e as referências cruzadas. Utilize os comandos da classe br-lex já adotados no arquivo.
+- Para novas referências internas ou correções de referências existentes, use `\label{art:nome-semantico}` imediatamente após `\artigo` e `\ref{art:nome-semantico}` no texto. Não use o número do artigo como rótulo. Preserve referências a legislação externa.
 - Não publique documentos internos, dados pessoais ou credenciais neste repositório público.
 
 ## Compilação e validação
@@ -22,7 +23,7 @@ Com as dependências do Dockerfile instaladas localmente, use:
 
     make
 
-O Makefile executa latexmk com interrupção em caso de erro e valida a existência e o conteúdo básico de estatuto.pdf com Poppler. Para limpar os arquivos gerados, use make clean. Não versione PDFs gerados ou arquivos intermediários.
+O Makefile executa latexmk com interrupção em caso de erro e falha se restarem referências indefinidas ou duplicadas após as recompilações. Também valida a existência e o conteúdo básico de estatuto.pdf com Poppler. Para limpar os arquivos gerados, use make clean. Não versione PDFs gerados ou arquivos intermediários.
 
 Para mudanças no texto ou na apresentação do Estatuto:
 

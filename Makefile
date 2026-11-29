@@ -4,7 +4,7 @@ all: check
 
 # Packages are provided by TeX Live (see Dockerfile).
 build:
-	latexmk -pdf -halt-on-error -interaction=nonstopmode -file-line-error estatuto.tex
+	latexmk -pdf -Werror -halt-on-error -interaction=nonstopmode -file-line-error estatuto.tex
 
 check: build
 	test -s estatuto.pdf
