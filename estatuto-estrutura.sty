@@ -11,6 +11,10 @@
 \patchcmd{\alinea}{\alph{alinea}}{\thealinea}{}{%
   \PackageError{estatuto-estrutura}{Nao foi possivel adaptar a numeracao de alineas}{Verifique a classe br-lex.}}
 
+% Preserva o negrito do rótulo dos parágrafos únicos.
+\patchcmd{\paragrafounico}{Parágrafo único.}{\textbf{Parágrafo único.}}{}{%
+  \PackageError{estatuto-estrutura}{Nao foi possivel formatar o paragrafo unico}{Verifique a classe br-lex.}}
+
 % O ordinal deve acompanhar a numeração do dispositivo (até o nono).
 % A referência inteira, incluindo o ordinal, é um link para o dispositivo.
 \newcommand{\refordinal}[1]{%
