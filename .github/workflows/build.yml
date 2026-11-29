@@ -64,40 +64,28 @@ jobs:
     permissions:
       pull-requests: write
     steps:
-      - name: Atualizar comentário da prévia
+      # Evita publicar prévias obsoletas, inclusive ao reexecutar uma CI antiga.
+      - name: Conferir o commit atual do PR
+        id: head
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
-          PR_SHA: ${{ github.event.pull_request.head.sha }}
-          PREVIEW_URL: ${{ needs.build.outputs.preview-url }}
-          BUILD_RESULT: ${{ needs.build.result }}
-          RUN_URL: ${{ format('{0}/{1}/actions/runs/{2}', github.server_url, github.repository, github.run_id) }}
-        run: |
-          set -euo pipefail
-          # Não publicar um resultado de um commit que já foi substituído.
-          current=$(gh api "repos/$GH_REPO/pulls/$PR_NUMBER" --jq '[.state, .head.sha] | @tsv')
-          if [[ "$current" != "$(printf 'open\t%s' "$PR_SHA")" ]]; then
-            echo "PR fechado ou commit substituído; não atualizar comentário."
-            exit 0
-          fi
+        run: gh api "repos/$GH_REPO/pulls/$PR_NUMBER" --jq 'select(.state == "open") | "sha=\(.head.sha)"' >> "$GITHUB_OUTPUT"
 
-          marker='<!-- estatuto-pdf-preview -->'
-          if [[ "$BUILD_RESULT" == success ]]; then
-            test -n "$PREVIEW_URL"
-            message=$(printf '**[Baixar a prévia do Estatuto em PDF](%s)**\n\nCompilação concluída com sucesso. Esta prévia não é uma versão oficial publicada.\n\nO download exige login no GitHub e fica disponível durante a retenção do artefato.' "$PREVIEW_URL")
-          else
-            message='A compilação não foi concluída com sucesso. Não há uma prévia válida para este commit.'
-          fi
-          body=$(printf '%s\n## Prévia do Estatuto Social\n\n%s\n\nCommit: %s · [Ver compilação](%s)' "$marker" "$message" "$PR_SHA" "$RUN_URL")
+      - name: Atualizar comentário da prévia
+        if: steps.head.outputs.sha == github.event.pull_request.head.sha
+        uses: marocchino/sticky-pull-request-comment@5770ad5eb8f42dd2c4f34da00c94c5381e49af88 # v3.0.5
+        with:
+          header: estatuto-pdf-preview
+          message: |
+            ## Prévia do Estatuto Social
 
-          comments=$(gh api --paginate "repos/$GH_REPO/issues/$PR_NUMBER/comments?per_page=100" --jq '.[] | select(.user.login == "github-actions[bot]" and (.body | startswith("<!-- estatuto-pdf-preview -->"))) | .id')
-          comment_id=$(printf '%s\n' "$comments" | sed -n '1p')
-          if [[ -n "$comment_id" ]]; then
-            gh api --method PATCH "repos/$GH_REPO/issues/comments/$comment_id" -f body="$body" --silent
-          else
-            gh api --method POST "repos/$GH_REPO/issues/$PR_NUMBER/comments" -f body="$body" --silent
-          fi
+            ${{ needs.build.result == 'success' && format('**[Baixar a prévia do Estatuto em PDF]({0})**', needs.build.outputs.preview-url) || 'A compilação não foi concluída com sucesso. Não há uma prévia válida para este commit.' }}
+
+            Esta prévia não é uma versão oficial. O download exige login no GitHub e está sujeito à retenção dos artefatos.
+
+            Commit: ${{ github.event.pull_request.head.sha }} · [Ver compilação](${{ format('{0}/{1}/actions/runs/{2}', github.server_url, github.repository, github.run_id) }})
 
   release:
     if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
