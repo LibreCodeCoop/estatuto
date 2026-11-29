@@ -8,6 +8,7 @@ Este é o repositório público do Estatuto Social da LibreCode. O arquivo estat
 
 - Altere o texto estatutário somente com respaldo na documentação aprovada pela cooperativa. Em caso de divergência ou dúvida, solicite revisão humana.
 - Preserve a redação, a numeração dos dispositivos e as referências cruzadas. Utilize os comandos da classe br-lex já adotados no arquivo.
+- Preserve a estrutura do documento aprovado. Não acrescente sumário, seções ou outros elementos ao PDF sem autorização expressa.
 - Use rótulos semânticos após os dispositivos e títulos (prefixos art:, par:, ali:, chap: e sec:). Para artigos e parágrafos, use `\refordinal{...}`; para alíneas, capítulos e seções, use `\ref{...}`. Não fixe os números das referências internas; preserve as referências a legislação externa.
 - Use os comandos nativos de dispositivos e contadores de enumeração, inclusive `\paragrafounico` e `\alinea` após z. As adaptações de formatação e numeração estão em estatuto-estrutura.sty.
 - Não publique documentos internos, dados pessoais ou credenciais neste repositório público.
