@@ -6,13 +6,9 @@ Este é o repositório público do Estatuto Social da LibreCode. O arquivo estat
 
 ## Integridade do Estatuto
 
-- O Estatuto registrado e as atas das assembleias são as referências documentais; o código-fonte do repositório não substitui o documento arquivado na Junta Comercial.
-- Antes de alterar o texto normativo, confira a versão registrada no acervo administrativo da LibreCode (Nextcloud, Conselho Administrativo/Estatuto), as atas correspondentes e eventuais reformas posteriores. A V6 foi aprovada em 15/03/2024 e registrada na JUCERJA em 12/06/2024, sob o nº 00006286946, protocolo 2024/00480500-7.
-- Não presuma que a última tag ou o último commit correspondem à última redação registrada. Se não houver acesso à fonte documental necessária, informe a limitação e não invente alterações.
-- Distinga correção de transcrição, ajuste de formatação e reforma estatutária. Não acrescente, suprima ou reinterprete dispositivos, nem corrija ambiguidades do documento oficial por iniciativa própria.
-- Preserve a estrutura e a numeração dos artigos, parágrafos, incisos e alíneas, bem como referências cruzadas, datas e redação. Utilize os comandos da classe br-lex já adotados no arquivo.
-- Se houver divergência entre a ata e a consolidação registrada, registre a inconsistência no PR e solicite revisão humana/jurídica. Não trate a publicação do código como aprovação de uma reforma nem altere o documento registrado.
-- O repositório é público. Não publique atas integrais, documentos assinados, identificadores pessoais, informações internas ou credenciais. Ao encontrar dados pessoais já existentes, sinalize-os para avaliação sem os reproduzir desnecessariamente.
+- Altere o texto estatutário somente com respaldo na documentação aprovada pela cooperativa. Em caso de divergência ou dúvida, solicite revisão humana.
+- Preserve a redação, a numeração dos dispositivos e as referências cruzadas. Utilize os comandos da classe br-lex já adotados no arquivo.
+- Não publique documentos internos, dados pessoais ou credenciais neste repositório público.
 
 ## Compilação e validação
 
