@@ -1,0 +1,57 @@
+name: Gerar Estatuto em PDF
+
+on:
+  push:
+    branches: [master]
+    tags: ['v*']
+  pull_request:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Compilar e verificar o PDF
+        run: docker compose run --build --rm build
+      - name: Disponibilizar o PDF
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: estatuto
+          path: estatuto.pdf
+          if-no-files-found: error
+
+  release:
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: estatuto
+      - name: Publicar a versão do Estatuto
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            if gh release view "$GITHUB_REF_NAME" --json assets --jq '.assets[].name' | grep -Fxq estatuto.pdf; then
+              echo "PDF ja publicado; o arquivo da versao nao sera sobrescrito."
+            else
+              gh release upload "$GITHUB_REF_NAME" estatuto.pdf
+            fi
+          else
+            gh release create "$GITHUB_REF_NAME" estatuto.pdf --verify-tag \
+              --title "Estatuto Social $GITHUB_REF_NAME" \
+              --notes "PDF gerado a partir da versão identificada pela tag $GITHUB_REF_NAME."
+          fi

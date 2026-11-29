@@ -1,10 +1,16 @@
-FROM debian
+FROM ubuntu:26.04
 
-RUN apt-get update && \
-    apt-get install -y -q \
-        build-essential \
+RUN apt-get update \
+    && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+        make \
+        latexmk \
+        poppler-utils \
         texlive-fonts-extra \
+        texlive-lang-polish \
         texlive-lang-portuguese \
-        wget
+        texlive-latex-extra \
+        texlive-publishers \
+    && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /latex
+CMD ["make", "build"]
