@@ -1,0 +1,33 @@
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{estatuto-estrutura}[2026/11/29 Estrutura do Estatuto Social]
+\RequirePackage{alphalph}
+\RequirePackage{enumitem}
+\RequirePackage{etoolbox}
+\RequirePackage{refcount}
+
+% A numeração estatutária continua após z: aa, bb, cc, ..., zz, aaa.
+\newalphalph{\letraalinea}[mult]{\@alph}{26}
+\renewcommand{\thealinea}{\letraalinea{\value{alinea}}}
+\patchcmd{\alinea}{\alph{alinea}}{\thealinea}{}{%
+  \PackageError{estatuto-estrutura}{Nao foi possivel adaptar a numeracao de alineas}{Verifique a classe br-lex.}}
+
+% O ordinal deve acompanhar a numeração do dispositivo (até o nono).
+% A referência inteira, incluindo o ordinal, é um link para o dispositivo.
+\newcommand{\refordinal}[1]{%
+  \hyperref[#1]{\ref*{#1}\ifnum\getrefnumber{#1}<10\relax º\fi}}
+
+% A classe original reserva uma altura fixa, insuficiente para títulos longos.
+% Usa a formatação flexível da própria classe mwcls, sem cortar os títulos.
+\SetSectionFormatting[wholewidth]{chapter}
+  {12pt}
+  {\FormatChapterHeading{0pt}
+    {\centering\large\MakeUppercase\@chapapp\space}
+    {\Large\MakeUppercase}}
+  {\baselineskip}
+
+% Os links continuam clicáveis, sem bordas coloridas na versão impressa.
+\hypersetup{hidelinks,pdftitle={Estatuto Social da LibreCode},pdfauthor={LibreCode}}
+% O separador tipográfico da classe mwcls não deve ser usado nos marcadores PDF.
+\pdfstringdefDisableCommands{\def\mw@seccntformat#1{#1.\space}}
+
+\endinput

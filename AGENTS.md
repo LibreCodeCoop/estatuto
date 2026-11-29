@@ -8,7 +8,8 @@ Este é o repositório público do Estatuto Social da LibreCode. O arquivo estat
 
 - Altere o texto estatutário somente com respaldo na documentação aprovada pela cooperativa. Em caso de divergência ou dúvida, solicite revisão humana.
 - Preserve a redação, a numeração dos dispositivos e as referências cruzadas. Utilize os comandos da classe br-lex já adotados no arquivo.
-- Para novas referências internas ou correções de referências existentes, use `\label{art:nome-semantico}` imediatamente após `\artigo` e `\ref{art:nome-semantico}` no texto. Não use o número do artigo como rótulo. Preserve referências a legislação externa.
+- Use rótulos semânticos após os dispositivos e títulos (prefixos art:, par:, ali:, chap: e sec:). Para artigos e parágrafos, use `\refordinal{...}`; para alíneas, capítulos e seções, use `\ref{...}`. Não fixe os números das referências internas; preserve as referências a legislação externa.
+- Use os comandos nativos de dispositivos e contadores de enumeração, inclusive `\paragrafounico` e `\alinea` após z. As adaptações de formatação e numeração estão em estatuto-estrutura.sty.
 - Não publique documentos internos, dados pessoais ou credenciais neste repositório público.
 
 ## Compilação e validação
@@ -23,14 +24,14 @@ Com as dependências do Dockerfile instaladas localmente, use:
 
     make
 
-O Makefile executa latexmk com interrupção em caso de erro e falha se restarem referências indefinidas ou duplicadas após as recompilações. Também valida a existência e o conteúdo básico de estatuto.pdf com Poppler. Para limpar os arquivos gerados, use make clean. Não versione PDFs gerados ou arquivos intermediários.
+O Makefile executa latexmk com interrupção em caso de erro e falha se restarem referências indefinidas ou duplicadas após as recompilações. Também rejeita avisos de estouro horizontal ou vertical no log final e valida a existência e o conteúdo básico de estatuto.pdf com Poppler. Para limpar os arquivos gerados, use make clean. Não versione PDFs gerados ou arquivos intermediários.
 
 Para mudanças no texto ou na apresentação do Estatuto:
 
 1. Confira git diff --check e revise o diff com a documentação de referência.
 2. Compile o PDF completo; não ignore falhas de compilação.
 3. Examine o PDF resultante, inclusive numeração, referências, texto extraído e possíveis problemas de paginação ou caracteres. Compare com a versão anterior e, quando aplicável, com o documento registrado. A checagem básica do Makefile não substitui essa conferência.
-4. Para alterações exclusivamente técnicas, confirme que estatuto.tex permanece inalterado.
+4. Para alterações exclusivamente técnicas, confirme que a redação e a numeração exibidas permanecem inalteradas.
 
 ## GitHub, CI e releases
 

@@ -8,6 +8,8 @@ build:
 
 check: build
 	test -s estatuto.pdf
+	test -s estatuto.log
+	@if grep -E 'Overfull \\[hv]box' estatuto.log; then echo "Estouro de caixa no PDF"; exit 1; fi
 	pdfinfo estatuto.pdf
 	pdftotext estatuto.pdf - | grep -q 'CONSOLIDAÇÃO DO ESTATUTO SOCIAL'
 
