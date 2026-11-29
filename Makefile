@@ -1,12 +1,12 @@
 .PHONY: all build check clean
 
-all: build check
+all: check
 
 # Packages are provided by TeX Live (see Dockerfile).
 build:
 	latexmk -pdf -halt-on-error -interaction=nonstopmode -file-line-error estatuto.tex
 
-check:
+check: build
 	test -s estatuto.pdf
 	pdfinfo estatuto.pdf
 	pdftotext estatuto.pdf - | grep -q 'CONSOLIDAÇÃO DO ESTATUTO SOCIAL'

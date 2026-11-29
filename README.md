@@ -21,7 +21,7 @@ O arquivo estatuto.pdf será gerado no diretório do projeto.
 
 Em Ubuntu 26.04, instale as dependências do Dockerfile:
 
-    sudo apt-get install make latexmk poppler-utils texlive-fonts-extra texlive-lang-polish texlive-lang-portuguese texlive-latex-extra texlive-publishers
+    sudo apt-get install make latexmk poppler-utils texlive-fonts-extra texlive-lang-polish texlive-lang-portuguese texlive-latex-extra texlive-plain-generic texlive-publishers
 
 Em seguida, execute:
 

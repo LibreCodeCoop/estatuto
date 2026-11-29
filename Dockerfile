@@ -9,6 +9,7 @@ RUN apt-get update \
         texlive-lang-polish \
         texlive-lang-portuguese \
         texlive-latex-extra \
+        texlive-plain-generic \
         texlive-publishers \
     && rm -rf /var/lib/apt/lists/*
 
